@@ -32,6 +32,39 @@
 //! }
 //! ```
 //!
+//! # Connect to a Running Browser
+//!
+//! Use [`Browser::connect`] to attach to an existing Chrome process. Pass an
+//! HTTP(S) debug base such as `http://127.0.0.1:9222` for `/json/version`
+//! discovery. For a direct browser-level `ws://` or `wss://` endpoint, pass
+//! the complete URL as supplied. The
+//! [Cloudbrowser CDP guide](https://cloudbrowser.tv/docs/connections) shows
+//! where a hosted service issues such a URL. Treat authenticated endpoints
+//! as credentials and keep them out of logs and source files.
+//!
+//! ```no_run
+//! use rscdp::Browser;
+//! use std::io::Error;
+//!
+//! #[tokio::main(flavor = "current_thread")]
+//! async fn main() -> Result<(), Box<dyn std::error::Error>> {
+//!     let endpoint = std::env::var("CHROME_CDP_URL")?;
+//!     let mut browser = Browser::connect(&endpoint)
+//!         .await
+//!         .map_err(|_| Error::other("Could not attach to Chrome"))?;
+//!     let title = browser.page().evaluate("document.title").json::<String>().await;
+//!     browser.close().await?;
+//!     println!("{}", title?);
+//!     Ok(())
+//! }
+//! ```
+//!
+//! The example reads the initial page selected by `connect`. If several tabs
+//! are open, use [`Browser::page_by_id`] to select a known target. Calling
+//! [`Browser::close`] disconnects this client and cleans up resources it owns.
+//! The externally managed Chrome process keeps running.
+//!
+//!
 //! # Diagnostics
 //!
 //! Enable the optional `tracing` feature for CDP request diagnostics. The library
